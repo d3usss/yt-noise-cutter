@@ -18,7 +18,7 @@
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["content_scripts/yt-noise-cutter-cs.js"],
+      "js": ["src/content_scripts/yt-noise-cutter-cs.js"],
       "run_at": "document_idle"
     }
   ],
@@ -32,6 +32,6 @@
       }
     ],
     "default_title": "YT-Noise-Cutter",
-    "default_popup": "popup/yt-noise-cutter.html"
+    "default_popup": "src/popup/yt-noise-cutter.html"
   }
 }

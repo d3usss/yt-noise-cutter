@@ -1,4 +1,4 @@
-import { init } from "./noise-cutter-app";
+import { init } from "./popup/noise-cutter-app";
 
 document.addEventListener("DOMContentLoaded", () => {
   init();

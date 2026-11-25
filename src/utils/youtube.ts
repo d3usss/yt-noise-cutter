@@ -11,7 +11,7 @@ export async function activateYouTubeTab() {
 
   const tab = tabs.find((tab) => !tab.active);
 
-  if (!tab?.id) {
+  if (!tab?.id || !tab?.windowId) {
     return { type: EVENTS.NO_INACTIVE_YOUTUBE_TAB };
   }
 

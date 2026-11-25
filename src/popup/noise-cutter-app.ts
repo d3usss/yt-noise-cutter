@@ -35,7 +35,17 @@ function openYouTubeHandler() {
  * If not listen for button click to open YouTube in a new tab.
  */
 export async function init() {
+  const [tab] = await browser.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+
   try {
+    if (!tab.id) {
+      // TODO: Handle better errors.
+      throw new Error("No active tab found");
+    }
+
     const response = await browser.tabs.sendMessage(tab.id, {
       type: EVENTS.PING,
     });

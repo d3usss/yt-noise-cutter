@@ -1,0 +1,35 @@
+{
+  "name": "yt-noise-cutter",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite build --watch",
+    "dev:ff": "vite build --watch & web-ext run -s dist/",
+    "build": "tsc --noEmit && vite build",
+    "lint": "web-ext lint -s dist/"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.23.0",
+  "type": "module",
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^3.0.0",
+    "@types/firefox-webext-browser": "^143.0.1",
+    "@types/webextension-polyfill": "^0.12.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "web-ext": "^10.8.0"
+  }
+}
