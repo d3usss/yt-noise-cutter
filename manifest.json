@@ -5,7 +5,7 @@
   "version": "1.0",
   "homepage_url": "https://github.com/mdn/webextensions-examples/tree/master/beastify",
   "icons": {
-    "48": "icons/yt-ext-48.png"
+    "48": "icons/yt-noise-cutter-48.png"
   },
   "permissions": ["activeTab", "scripting"],
   "browser_specific_settings": {
@@ -16,16 +16,23 @@
       }
     }
   },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content_scripts/yt-noise-cutter-cs.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
-    "default_icon": "icons/yt-ext-32.png",
+    "default_icon": "icons/yt-noise-cutter-32.png",
     "theme_icons": [
       {
-        "light": "icons/yt-ext-32.png",
-        "dark": "icons/yt-ext-32.png",
+        "light": "icons/yt-noise-cutter-32.png",
+        "dark": "icons/yt-noise-cutter-32.png",
         "size": 32
       }
     ],
     "default_title": "YT-Noise-Cutter",
-    "default_popup": "popup/yt-ext.html"
+    "default_popup": "popup/yt-noise-cutter.html"
   }
 }
