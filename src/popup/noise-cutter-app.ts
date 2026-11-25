@@ -1,6 +1,6 @@
 import { EVENTS } from "../consts/events";
 import { SELECTORS } from "../consts/selectors";
-import { openYouTube } from "../utils/youtube";
+import { openYouTube, watchForYouTubeTab } from "../utils/youtube";
 
 /**
  * Start the noise cutter by showing the content
@@ -35,6 +35,8 @@ function openYouTubeHandler() {
  * If not listen for button click to open YouTube in a new tab.
  */
 export async function init() {
+  watchForYouTubeTab(startNoiseCutter);
+
   const [tab] = await browser.tabs.query({
     active: true,
     currentWindow: true,

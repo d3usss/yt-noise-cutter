@@ -1,27 +1,72 @@
-import { EVENTS } from "../consts/events";
-
 /**
  * Activate the first inactive YouTube tab found in the browser.
- * If no inactive YouTube tab is found, return event.
+ * Returns false if no inactive YouTube tab is available.
  */
 export async function activateYouTubeTab() {
   const tabs = await browser.tabs.query({
     url: "https://www.youtube.com/*",
   });
 
-  const tab = tabs.find((tab) => !tab.active);
+  const tab = tabs.find(
+    (tab) => !tab.active && tab.id !== undefined && tab.windowId !== undefined,
+  );
 
-  if (!tab?.id || !tab?.windowId) {
-    return { type: EVENTS.NO_INACTIVE_YOUTUBE_TAB };
+  if (!tab || tab.id === undefined || tab.windowId === undefined) {
+    return false;
   }
 
   await browser.tabs.update(tab.id, { active: true });
   await browser.windows.update(tab.windowId, { focused: true });
+  return true;
 }
 
 /**
- * Open YouTube in a new tab when the "Open YouTube" button is clicked.
+ * Activate an existing YouTube tab,
+ * or open YouTube in a new tab if none exists.
  */
-export function openYouTube() {
-  browser.tabs.create({ url: "https://www.youtube.com/" });
+export async function openYouTube() {
+  try {
+    if (!(await activateYouTubeTab())) {
+      await browser.tabs.create({ url: "https://www.youtube.com/" });
+    }
+  } catch (error) {
+    console.error("Failed to activate or open a YouTube tab.", error);
+  }
+}
+
+function isYouTubeUrl(url?: string) {
+  if (!url) {
+    return false;
+  }
+
+  return new URL(url).hostname === "www.youtube.com";
+}
+
+/**
+ * Start the noise cutter when a YouTube tab is detected.
+ * @param startNoiseCutter - The function to start the noise cutter app.
+ */
+export function watchForYouTubeTab(startNoiseCutter: () => void) {
+  browser.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
+    if (
+      tab.active &&
+      (changeInfo.url || changeInfo.status === "complete") &&
+      isYouTubeUrl(changeInfo.url ?? tab.url)
+    ) {
+      startNoiseCutter();
+    }
+  });
+
+  browser.tabs.onActivated.addListener(({ tabId }) => {
+    browser.tabs
+      .get(tabId)
+      .then((tab) => {
+        if (isYouTubeUrl(tab.url)) {
+          startNoiseCutter();
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to inspect the activated tab.", error);
+      });
+  });
 }

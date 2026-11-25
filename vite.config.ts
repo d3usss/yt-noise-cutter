@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import { crx, defineManifest } from "@crxjs/vite-plugin";
-import manifestJson from "./public/manifest.json";
+import manifestJson from "./public/manifest.json" with { type: "json" };
 
 const manifest = defineManifest({
   ...manifestJson,
