@@ -1,9 +1,18 @@
 const selectors = {
     PLUGIN_INACTIVE: '#plugin-inactive',
     CONTENT: '#content',
+    OPEN_YOUTUBE_BUTTON: '#open-youtube',
 }
 
 console.log('yt-noise-cutter.js loaded');
+
+
+/**
+ * Open YouTube in a new tab when the "Open YouTube" button is clicked.
+ */
+function openYouTube() {
+    browser.tabs.create({ url: 'https://www.youtube.com/' });
+}
 
 /**
  * Start the noise cutter by showing the content 
@@ -51,6 +60,11 @@ async function checkContentScript() {
     }
   } catch (error) {
     console.log("You are not in YouTube.");
+
+    // Add event listener to the "Open YouTube" button
+    document
+    .querySelector(selectors.OPEN_YOUTUBE_BUTTON)
+    ?.addEventListener('click', openYouTube);  
   }
 }
 
