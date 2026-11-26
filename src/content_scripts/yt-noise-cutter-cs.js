@@ -12,8 +12,6 @@
   /**
    * Send event massage that content script is ready to unlock the extension
    */
-  console.log('CS loaded');
-
   browser.runtime.onMessage.addListener(async (message) => {
     if (message.type === "PING") {
       return { type: "CONTENT_SCRIPT_READY" };

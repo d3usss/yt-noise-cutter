@@ -55,7 +55,7 @@ export async function init() {
     if (response?.type === EVENTS.CONTENT_SCRIPT_READY) {
       startNoiseCutter();
     }
-  } catch (error) {
+  } catch {
     openYouTubeHandler();
   }
 }

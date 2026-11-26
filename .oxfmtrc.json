@@ -4,6 +4,6 @@
   "printWidth": 80,
   "semi": true,
   "singleQuote": false,
-  "sortImports":true,
-  "sortPackageJson":true,
+  "sortImports": true,
+  "sortPackageJson": true
 }
