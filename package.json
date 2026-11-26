@@ -4,10 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "vite build --watch",
-    "dev:ff": "vite build --watch & web-ext run -s dist/",
+    "dev": "vite build --watch & web-ext run -s dist/",
     "build": "tsc --noEmit && vite build",
-    "lint": "web-ext lint -s dist/"
+    "lint:dist": "web-ext lint -s dist/",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +31,8 @@
     "@crxjs/vite-plugin": "^3.0.0",
     "@types/firefox-webext-browser": "^143.0.1",
     "@types/webextension-polyfill": "^0.12.6",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "web-ext": "^10.8.0"
