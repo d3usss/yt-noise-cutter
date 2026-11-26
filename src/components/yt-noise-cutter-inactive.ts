@@ -13,6 +13,7 @@ export class YtNoiseCutterInactive extends LitElement {
       p {
         margin: 0;
       }
+
       .wrapper {
         width: 300px;
       }

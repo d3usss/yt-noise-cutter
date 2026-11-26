@@ -15,5 +15,5 @@ const manifest = defineManifest({
 });
 
 export default defineConfig({
-  plugins: [crx({ manifest })],
+  plugins: [crx({ manifest, browser: "firefox" })],
 });

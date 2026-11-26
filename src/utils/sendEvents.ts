@@ -1,0 +1,40 @@
+import { EVENTS } from "../consts/events";
+import { handleError } from "./handleError";
+
+export async function sendToggleMessage(
+  eventType:
+    | typeof EVENTS.SHORTS_LINK_TOGGLE
+    | typeof EVENTS.SHORTS_FEEDS_TOGGLE
+    | typeof EVENTS.RIGHT_SIDEBAR_TOGGLE
+    | typeof EVENTS.COMMENTS_TOGGLE
+    | typeof EVENTS.USER_COMMENTS_TOGGLE,
+  value: boolean,
+) {
+  try {
+    const tabId = await getActiveTabId();
+    if (tabId === undefined) {
+      handleError({
+        key: "ACTIVE_TAB_NOT_FOUND",
+        extra: { eventType },
+      });
+      return;
+    }
+
+    await browser.tabs.sendMessage(tabId, { type: eventType, value });
+  } catch (error) {
+    handleError({
+      key: "CONTENT_SCRIPT_MESSAGE_FAILED",
+      err: error,
+      extra: { eventType },
+    });
+  }
+}
+
+async function getActiveTabId() {
+  const [tab] = await browser.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+
+  return tab?.id;
+}
