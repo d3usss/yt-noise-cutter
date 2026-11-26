@@ -6,12 +6,15 @@
     "strict": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": [
+      "vite/client",
       "@crxjs/vite-plugin/client",
       "firefox-webext-browser",
       "webextension-polyfill"
     ],
     "isolatedModules": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false
   },
   "include": ["src"]
 }

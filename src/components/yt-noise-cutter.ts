@@ -1,9 +1,15 @@
 import { css, html, LitElement } from "lit";
-import { EVENTS } from "../consts/events";
-import { handleError } from "../utils/handleError";
-import { openYouTube, watchForYouTubeTab } from "../utils/youtube";
+import { customElement } from "lit/decorators.js";
 
-class YtNoiseCutter extends LitElement {
+import { EVENTS } from "../consts/events";
+import { sharedStyles } from "../styles/shared";
+import { handleError } from "../utils/handleError";
+import { watchForYouTubeTab } from "../utils/youtube";
+import "./yt-noise-cutter-active";
+import "./yt-noise-cutter-inactive";
+
+@customElement("yt-noise-cutter")
+export class YtNoiseCutter extends LitElement {
   static properties = {
     isActive: { state: true },
   };
@@ -15,16 +21,21 @@ class YtNoiseCutter extends LitElement {
     this.isActive = false;
   }
 
-  static styles = css`
-    :host {
-      display: block;
-      width: 300px;
-    }
+  static styles = [
+    sharedStyles,
+    css`
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+      }
 
-    .hidden {
-      display: none;
-    }
-  `;
+      h3 {
+        margin: 0;
+      }
+    `,
+  ];
 
   protected firstUpdated() {
     void this.init();
@@ -61,24 +72,21 @@ class YtNoiseCutter extends LitElement {
 
   render() {
     return html`
-      <header>YT Noise Cutter</header>
-      <main>
-        <div class=${this.isActive ? "hidden" : ""}>
-          <p>
-            Plugin is inactive. You need to visit a YouTube page to activate it.
-          </p>
-          <button @click=${openYouTube}>Open YouTube</button>
-        </div>
-        <div class=${this.isActive ? "" : "hidden"}>
-          <button id="hide-side-panel">
-            Hide Side Panel with additional videos
-          </button>
-        </div>
-      </main>
+      <wa-card class="card-header">
+        <header slot="header">
+          <h3>YouTube Noise Cutter</h3>
+          <wa-button appearance="plain" slot="header-actions">
+            <wa-icon name="gear" variant="solid" label="Settings"></wa-icon>
+          </wa-button>
+        </header>
+        <wa-divider slot="header-actions"></wa-divider>
+        <yt-noise-cutter-inactive
+          .isActive=${this.isActive}
+        ></yt-noise-cutter-inactive>
+        <yt-noise-cutter-active
+          .isActive=${this.isActive}
+        ></yt-noise-cutter-active>
+      </wa-card>
     `;
   }
 }
-
-customElements.define("yt-noise-cutter", YtNoiseCutter);
-
-export default YtNoiseCutter;
