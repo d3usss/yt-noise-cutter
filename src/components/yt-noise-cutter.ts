@@ -1,5 +1,6 @@
 import { css, html, LitElement } from "lit";
 import { EVENTS } from "../consts/events";
+import { handleError } from "../utils/handleError";
 import { openYouTube, watchForYouTubeTab } from "../utils/youtube";
 
 class YtNoiseCutter extends LitElement {
@@ -54,10 +55,7 @@ class YtNoiseCutter extends LitElement {
 
       this.isActive = response?.type === EVENTS.CONTENT_SCRIPT_READY;
     } catch (error) {
-      console.error(
-        "Failed to check whether the YouTube content script is ready.",
-        error,
-      );
+      handleError({ key: "CONTENT_SCRIPT_CHECK_FAILED", err: error });
     }
   }
 

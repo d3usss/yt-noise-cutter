@@ -1,3 +1,5 @@
+import { handleError } from "./handleError";
+
 /**
  * Activate the first inactive YouTube tab found in the browser.
  * Returns false if no inactive YouTube tab is available.
@@ -30,7 +32,7 @@ export async function openYouTube() {
       await browser.tabs.create({ url: "https://www.youtube.com/" });
     }
   } catch (error) {
-    console.error("Failed to activate or open a YouTube tab.", error);
+    handleError({ key: "YOUTUBE_TAB_OPEN_FAILED", err: error });
   }
 }
 
@@ -66,7 +68,11 @@ export function watchForYouTubeTab(startNoiseCutter: () => void) {
         }
       })
       .catch((error: unknown) => {
-        console.error("Failed to inspect the activated tab.", error);
+        handleError({
+          key: "YOUTUBE_TAB_INSPECT_FAILED",
+          err: error,
+          extra: { tabId },
+        });
       });
   });
 }
