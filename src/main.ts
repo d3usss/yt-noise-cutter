@@ -1,5 +1,7 @@
-import { init } from "./popup/noise-cutter-app";
+import { render, html } from "lit";
+import "./components/yt-noise-cutter";
 
-document.addEventListener("DOMContentLoaded", async () => {
-  await init();
-});
+render(
+  html`<yt-noise-cutter></yt-noise-cutter>`,
+  document.getElementById("noise-cutter-app")!,
+);
