@@ -30,7 +30,7 @@ GitHub Actions runs these selector checks every 12 hours and retries each failed
 
 The CodeQL workflow scans JavaScript and TypeScript on pull requests and pushes to `main`, and runs a scheduled scan weekly.
 
-The release workflow validates pull request titles, runs each component test file and each YouTube selector E2E test in its own job, then builds and validates the extension with `web-ext lint`. It runs on pull requests and pushes to `main`; the build starts only after all component and E2E tests pass. After a successful build on `main`, Release Please opens or updates a release PR. Merge that PR to create the version tag and GitHub Release automatically; the tested ZIP is attached to the release.
+The release workflow runs lint, then format check on pull requests and pushes to `main`. After those pass, component tests (one job for the full suite), pull request title validation, and E2E selector tests (one job per selector) start in parallel. Build and Firefox validation with `web-ext lint` start only after all three checks pass. After a successful build on `main`, Release Please opens or updates a release PR. Merge that PR to create the version tag and GitHub Release automatically; the tested ZIP is attached to the release.
 
 For CI checks to run on Release Please-created PRs, add a fine-grained personal access token with repository contents, pull requests, and issues access as the `RELEASE_PLEASE_TOKEN` Actions secret. Without this secret, Release Please falls back to `GITHUB_TOKEN`; enable “Allow GitHub Actions to create and approve pull requests” in repository Actions settings, and note that GitHub does not trigger follow-up workflows for PRs created with `GITHUB_TOKEN`.
 

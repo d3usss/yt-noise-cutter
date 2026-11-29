@@ -13,7 +13,79 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run lint
+        run: pnpm lint
+
+  format:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm fmt:check
+
+  component-tests:
+    needs: format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run component tests
+        run: pnpm test
+
   validate-pr-title:
+    needs: format
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -43,45 +115,8 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
 
-  component-tests:
-    needs: validate-pr-title
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: main component
-            file: yt-noise-cutter.test.ts
-          - name: active settings
-            file: yt-noise-cutter-active.test.ts
-          - name: inactive state
-            file: yt-noise-cutter-inactive.test.ts
-          - name: settings reset
-            file: yt-noise-cutter-reset.test.ts
-    name: Component tests (${{ matrix.name }})
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run component test file
-        run: pnpm test -- tests/components/${{ matrix.file }}
-
   e2e-tests:
-    needs: component-tests
+    needs: format
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -123,7 +158,10 @@ jobs:
         run: pnpm exec playwright test --grep "${{ matrix.grep }}" --retries=1
 
   build:
-    needs: e2e-tests
+    needs:
+      - component-tests
+      - validate-pr-title
+      - e2e-tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
