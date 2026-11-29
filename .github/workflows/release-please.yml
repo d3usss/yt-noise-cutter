@@ -36,15 +36,6 @@ jobs:
           github-token: ${{ github.token }}
           path: release-artifact
 
-      - name: Select initial release version
-        id: initial-version
-        run: |
-          if git ls-remote --exit-code --tags origin refs/tags/v1.0.0 >/dev/null 2>&1; then
-            echo "release_as=" >> "$GITHUB_OUTPUT"
-          else
-            echo "release_as=1.0.0" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Create or update release PR
         id: release-please
         uses: googleapis/release-please-action@v4
@@ -53,7 +44,6 @@ jobs:
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: main
-          release-as: ${{ steps.initial-version.outputs.release_as }}
 
       - name: Attach build to GitHub Release
         if: steps.release-please.outputs.release_created == 'true'
