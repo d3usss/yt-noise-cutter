@@ -1,6 +1,6 @@
 {
   "name": "yt-noise-cutter",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "Browser extension for Youtube page to cut the noise of distraction",
   "keywords": [],
   "license": "MIT",
@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch & web-ext run -s dist/",
-    "build": "tsc --noEmit && vite build",
+    "build": "rm -rf dist/ && tsc --noEmit && vite build",
     "lint:dist": "web-ext lint -s dist/",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

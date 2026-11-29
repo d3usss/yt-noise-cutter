@@ -1,4 +1,4 @@
-# yt-noise-cutter (beta version)
+# YT Noise Cutter
 
 ## Description
 
@@ -26,6 +26,12 @@ pnpm test:e2e
 
 The E2E checks visit public YouTube pages and verify each selector independently. They require an internet connection and can fail if YouTube changes its page structure or blocks automated browsers.
 
+GitHub Actions runs these selector checks every 12 hours. To receive email notifications when a workflow fails, enable failed-workflow notifications in your GitHub notification settings and make sure you are watching the repository.
+
+The release workflow runs component tests and builds the extension in separate jobs on pushes to `main`, pull requests, and version tags (`v*`). The build job also validates the generated extension with `web-ext lint` before packaging it. After a successful build on `main`, Release Please opens or updates a release PR. Merge that PR to create the version tag and GitHub Release automatically; the tested ZIP is attached to the release. The first release is configured as `v1.0.0`.
+
+For CI checks to run on Release Please-created PRs, add a fine-grained personal access token with repository contents, pull requests, and issues access as the `RELEASE_PLEASE_TOKEN` Actions secret. Without this secret, Release Please falls back to `GITHUB_TOKEN`; enable “Allow GitHub Actions to create and approve pull requests” in repository Actions settings, and note that GitHub does not trigger follow-up workflows for PRs created with `GITHUB_TOKEN`.
+
 ## Features of Youtube you can now turn off with this plugin.
 
 1. Shorts link.
@@ -33,8 +39,6 @@ The E2E checks visit public YouTube pages and verify each selector independently
 3. Right bar with new video to watch on single video page.
 4. All comments section or only user comments with possibility to add your comment.
 
-## Warnings.
+## Notes
 
-**Note:** It's steel a beta version and it's need more tests with more precise selectors to properly tun off and on features of YouTube.
-
-**Note:** I am aware that Youtube developers might make change change to the code and because of that it can break the feature of this plugin but I will try to make it up to date and patch after Youtube changes because I am also using this plugin for my own.
+YouTube may change its page structure and break selectors. The scheduled selector checks help detect these changes, but the extension may need updates when YouTube changes.
