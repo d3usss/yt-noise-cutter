@@ -26,11 +26,15 @@ pnpm test:e2e
 
 The E2E checks visit public YouTube pages and verify each selector independently. They require an internet connection and can fail if YouTube changes its page structure or blocks automated browsers.
 
-GitHub Actions runs these selector checks every 12 hours. To receive email notifications when a workflow fails, enable failed-workflow notifications in your GitHub notification settings and make sure you are watching the repository.
+GitHub Actions runs these selector checks every 12 hours and retries each failed test once. If a test still fails on its retry, the workflow fails; to receive an email only for these final failures, enable failed-workflow notifications in your GitHub notification settings and make sure you are watching the repository.
+
+The CodeQL workflow scans JavaScript and TypeScript on pull requests and pushes to `main`, and runs a scheduled scan weekly.
 
 The release workflow runs component tests and builds the extension in separate jobs on pushes to `main`, pull requests, and version tags (`v*`). The build job also validates the generated extension with `web-ext lint` before packaging it. After a successful build on `main`, Release Please opens or updates a release PR. Merge that PR to create the version tag and GitHub Release automatically; the tested ZIP is attached to the release. The first release is configured as `v1.0.0`.
 
 For CI checks to run on Release Please-created PRs, add a fine-grained personal access token with repository contents, pull requests, and issues access as the `RELEASE_PLEASE_TOKEN` Actions secret. Without this secret, Release Please falls back to `GITHUB_TOKEN`; enable “Allow GitHub Actions to create and approve pull requests” in repository Actions settings, and note that GitHub does not trigger follow-up workflows for PRs created with `GITHUB_TOKEN`.
+
+See [documents/releasing.md](./documents/releasing.md) for the development and release workflow, including commit title conventions.
 
 ## Features of Youtube you can now turn off with this plugin.
 

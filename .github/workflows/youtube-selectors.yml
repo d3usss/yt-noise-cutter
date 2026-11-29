@@ -1,4 +1,4 @@
-name: YouTube selector checks
+name: e2e test for YouTube selector checks
 
 on:
   schedule:
@@ -33,4 +33,4 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Check YouTube selectors
-        run: pnpm test:e2e
+        run: pnpm exec playwright test --retries=1
