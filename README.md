@@ -1,4 +1,4 @@
-# yt-noise-cacher (beta version)
+# yt-noise-cutter (beta version)
 
 ## Description
 
