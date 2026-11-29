@@ -1,12 +1,13 @@
 import type WaSwitch from "@awesome.me/webawesome/dist/components/switch/switch.js";
+
 import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
-import { EVENTS } from "../consts/events";
-import { sharedStyles } from "../styles/shared";
-import { getToggleFromStorage } from "../utils/browserStorage";
-import { handleError } from "../utils/handleError";
-import { sendToggleMessage } from "../utils/sendEvents";
+import { EVENTS } from "@consts/events";
+import { sharedStyles } from "@styles/shared";
+import { getToggleFromStorage } from "@utils/browserStorage";
+import { handleError } from "@utils/handleError";
+import { sendToggleMessage } from "@utils/sendEvents";
 
 @customElement("yt-noise-cutter-active")
 export class YtNoiseCutterActive extends LitElement {

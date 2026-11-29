@@ -1,5 +1,5 @@
-import { EVENTS } from "../consts/events";
-import { STORAGE_KEYS } from "../consts/storageKeys";
+import { EVENTS } from "@consts/events";
+import { STORAGE_KEYS } from "@consts/storageKeys";
 
 type ToggleEvent =
   | typeof EVENTS.SHORTS_LINK_TOGGLE

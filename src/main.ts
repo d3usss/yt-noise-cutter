@@ -12,7 +12,7 @@ import "@awesome.me/webawesome/dist/components/callout/callout.js";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/700.css";
 
-import "./components/yt-noise-cutter";
+import "@components/yt-noise-cutter";
 
 render(
   html`<yt-noise-cutter></yt-noise-cutter>`,

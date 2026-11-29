@@ -1,4 +1,4 @@
-import { handleError } from "./handleError";
+import { handleError } from "@utils/handleError";
 
 /**
  * Activate the first inactive YouTube tab found in the browser.

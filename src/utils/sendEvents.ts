@@ -1,6 +1,6 @@
-import { EVENTS } from "../consts/events";
-import { saveToggleToStorage } from "./browserStorage";
-import { handleError } from "./handleError";
+import { EVENTS } from "@consts/events";
+import { saveToggleToStorage } from "@utils/browserStorage";
+import { handleError } from "@utils/handleError";
 
 export async function sendToggleMessage(
   eventType:

@@ -1,4 +1,4 @@
-import { ERRORS, ErrorsKey } from "../consts/errors";
+import { ERRORS, ErrorsKey } from "@consts/errors";
 
 type LogOpts = {
   key: ErrorsKey;

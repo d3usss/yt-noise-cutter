@@ -15,5 +15,13 @@ const manifest = defineManifest({
 });
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@components": new URL("./src/components", import.meta.url).pathname,
+      "@consts": new URL("./src/consts", import.meta.url).pathname,
+      "@styles": new URL("./src/styles", import.meta.url).pathname,
+      "@utils": new URL("./src/utils", import.meta.url).pathname,
+    },
+  },
   plugins: [crx({ manifest, browser: "firefox" })],
 });

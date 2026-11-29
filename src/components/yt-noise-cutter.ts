@@ -1,12 +1,11 @@
+import { EVENTS } from "@consts/events";
+import { sharedStyles } from "@styles/shared";
+import { handleError } from "@utils/handleError";
+import { watchForYouTubeTab } from "@utils/youtube";
 import { css, html, LitElement } from "lit";
 import { customElement } from "lit/decorators.js";
-
-import { EVENTS } from "../consts/events";
-import { sharedStyles } from "../styles/shared";
-import { handleError } from "../utils/handleError";
-import { watchForYouTubeTab } from "../utils/youtube";
-import "./yt-noise-cutter-active";
-import "./yt-noise-cutter-inactive";
+import "@components/yt-noise-cutter-active";
+import "@components/yt-noise-cutter-inactive";
 
 @customElement("yt-noise-cutter")
 export class YtNoiseCutter extends LitElement {

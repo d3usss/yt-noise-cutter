@@ -1,7 +1,7 @@
-import { EVENTS } from "../consts/events";
-import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "../consts/selectors";
-import { getToggleFromStorage } from "../utils/browserStorage";
-import { handleError } from "../utils/handleError";
+import { EVENTS } from "@consts/events";
+import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "@consts/selectors";
+import { getToggleFromStorage } from "@utils/browserStorage";
+import { handleError } from "@utils/handleError";
 
 type ToggleEvent =
   | typeof EVENTS.SHORTS_LINK_TOGGLE
