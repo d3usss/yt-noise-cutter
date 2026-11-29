@@ -28,7 +28,7 @@ Commits such as `docs: ...`, `test: ...`, and `chore: ...` normally do not trigg
 3. The merge to `main` triggers the workflow again. Release Please creates the version tag and GitHub Release, and the workflow attaches the ZIP built from that commit.
 4. To publish on addons.mozilla.org, download the ZIP from the GitHub Release and submit it through the Firefox Add-ons developer dashboard. Mozilla signing and publication are not automated by this repository.
 
-The initial release is pinned to `1.0.0`. After the `v1.0.0` tag exists, version bumps are determined by Conventional Commits. The version is tracked in `.release-please-manifest.json`; Release Please also updates `package.json` and `public/manifest.json`.
+The next version and release tag are determined by the Release Please manifest and Conventional Commits. The version is tracked in `.release-please-manifest.json`; Release Please also updates `package.json` and `public/manifest.json`.
 
 ## GitHub setup
 

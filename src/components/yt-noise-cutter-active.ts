@@ -8,6 +8,7 @@ import { sharedStyles } from "@styles/shared";
 import { getToggleFromStorage } from "@utils/browserStorage";
 import { handleError } from "@utils/handleError";
 import { sendToggleMessage } from "@utils/sendEvents";
+import "@components/yt-noise-cutter-reset";
 
 @customElement("yt-noise-cutter-active")
 export class YtNoiseCutterActive extends LitElement {
@@ -75,6 +76,11 @@ export class YtNoiseCutterActive extends LitElement {
         justify-content: space-between;
         align-items: center;
         margin-bottom: 0.5rem;
+      }
+
+      yt-noise-cutter-reset {
+        display: block;
+        margin-top: 1rem;
       }
     `,
   ];
@@ -174,6 +180,9 @@ export class YtNoiseCutterActive extends LitElement {
             ></wa-switch>
           </div>
         </form>
+        <yt-noise-cutter-reset
+          @settings-reset=${() => this.loadToggleValues()}
+        ></yt-noise-cutter-reset>
       </div>
     `;
   }
