@@ -32,6 +32,8 @@ The release workflow runs component tests and builds the extension in separate j
 
 For CI checks to run on Release Please-created PRs, add a fine-grained personal access token with repository contents, pull requests, and issues access as the `RELEASE_PLEASE_TOKEN` Actions secret. Without this secret, Release Please falls back to `GITHUB_TOKEN`; enable “Allow GitHub Actions to create and approve pull requests” in repository Actions settings, and note that GitHub does not trigger follow-up workflows for PRs created with `GITHUB_TOKEN`.
 
+See [documents/releasing.md](./documents/releasing.md) for the development and release workflow, including commit title conventions.
+
 ## Features of Youtube you can now turn off with this plugin.
 
 1. Shorts link.

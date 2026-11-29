@@ -27,6 +27,8 @@
     "webext-bridge": "^6.0.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@crxjs/vite-plugin": "^3.0.0",
     "@open-wc/testing": "^5.0.0",
     "@playwright/test": "^1.65.1",
