@@ -1,7 +1,8 @@
-import { sharedStyles } from "@styles/shared";
-import { openYouTube } from "@utils/youtube";
 import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators.js";
+
+import { sharedStyles } from "@styles/shared";
+import { openYouTube } from "@utils/youtube";
 
 @customElement("yt-noise-cutter-inactive")
 export class YtNoiseCutterInactive extends LitElement {

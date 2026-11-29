@@ -13,7 +13,8 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "prepare": "husky"
   },
   "dependencies": {
     "@awesome.me/webawesome": "^3.15.0",
@@ -25,12 +26,21 @@
     "@crxjs/vite-plugin": "^3.0.0",
     "@types/firefox-webext-browser": "^143.0.1",
     "@types/webextension-polyfill": "^0.12.6",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.6",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2008",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "web-ext": "^10.8.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "oxlint --fix",
+      "oxfmt"
+    ],
+    "*.{json,md,css,html}": "oxfmt"
   },
   "devEngines": {
     "packageManager": {
