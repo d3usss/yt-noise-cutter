@@ -26,7 +26,7 @@ pnpm test:e2e
 
 The E2E checks visit public YouTube pages and verify each selector independently. They require an internet connection and can fail if YouTube changes its page structure or blocks automated browsers.
 
-GitHub Actions runs these selector checks every 12 hours. To receive email notifications when a workflow fails, enable failed-workflow notifications in your GitHub notification settings and make sure you are watching the repository.
+GitHub Actions runs these selector checks every 12 hours and retries each failed test once. If a test still fails on its retry, the workflow fails; to receive an email only for these final failures, enable failed-workflow notifications in your GitHub notification settings and make sure you are watching the repository.
 
 The release workflow runs component tests and builds the extension in separate jobs on pushes to `main`, pull requests, and version tags (`v*`). The build job also validates the generated extension with `web-ext lint` before packaging it. After a successful build on `main`, Release Please opens or updates a release PR. Merge that PR to create the version tag and GitHub Release automatically; the tested ZIP is attached to the release. The first release is configured as `v1.0.0`.
 

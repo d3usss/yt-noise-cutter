@@ -33,4 +33,4 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Check YouTube selectors
-        run: pnpm test:e2e
+        run: pnpm exec playwright test --retries=1
