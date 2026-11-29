@@ -1,4 +1,5 @@
 import { EVENTS } from "../consts/events";
+import { saveToggleToStorage } from "./browserStorage";
 import { handleError } from "./handleError";
 
 export async function sendToggleMessage(
@@ -26,6 +27,17 @@ export async function sendToggleMessage(
       key: "CONTENT_SCRIPT_MESSAGE_FAILED",
       err: error,
       extra: { eventType },
+    });
+    return;
+  }
+
+  try {
+    await saveToggleToStorage(eventType, value);
+  } catch (error) {
+    handleError({
+      key: "TOGGLE_STORAGE_FAILED",
+      err: error,
+      extra: { eventType, operation: "write" },
     });
   }
 }

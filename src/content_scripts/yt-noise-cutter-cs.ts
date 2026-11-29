@@ -1,5 +1,14 @@
 import { EVENTS } from "../consts/events";
 import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "../consts/selectors";
+import { getToggleFromStorage } from "../utils/browserStorage";
+import { handleError } from "../utils/handleError";
+
+type ToggleEvent =
+  | typeof EVENTS.SHORTS_LINK_TOGGLE
+  | typeof EVENTS.SHORTS_FEEDS_TOGGLE
+  | typeof EVENTS.RIGHT_SIDEBAR_TOGGLE
+  | typeof EVENTS.COMMENTS_TOGGLE
+  | typeof EVENTS.USER_COMMENTS_TOGGLE;
 
 (function () {
   /**
@@ -17,7 +26,8 @@ import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "../consts/selectors";
     { value: string; priority: string }
   >();
   let hideShortsFeeds = false;
-  let shortsFeedsUpdateScheduled = false;
+  const toggleValues = new Map<ToggleEvent, boolean>();
+  let visibilityUpdateScheduled = false;
 
   /**
    * Applies the current Shorts feed visibility setting to every matching element.
@@ -30,23 +40,112 @@ import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "../consts/selectors";
       });
   }
 
-  const shortsFeedsObserver = new MutationObserver(() => {
-    if (hideShortsFeeds && !shortsFeedsUpdateScheduled) {
-      shortsFeedsUpdateScheduled = true;
-      requestAnimationFrame(() => {
-        shortsFeedsUpdateScheduled = false;
+  function applyToggleVisibility(selector: string, value: boolean) {
+    const elements = document.querySelectorAll<HTMLElement>(selector);
+    elements.forEach((element) => {
+      if (value) {
+        if (!previousDisplayValues.has(element)) {
+          previousDisplayValues.set(element, {
+            value: element.style.getPropertyValue("display"),
+            priority: element.style.getPropertyPriority("display"),
+          });
+        }
+        element.style.setProperty("display", "none", "important");
+        return;
+      }
+
+      const previousDisplay = previousDisplayValues.get(element);
+      if (previousDisplay) {
+        if (previousDisplay.value) {
+          element.style.setProperty(
+            "display",
+            previousDisplay.value,
+            previousDisplay.priority,
+          );
+        } else {
+          element.style.removeProperty("display");
+        }
+        previousDisplayValues.delete(element);
+      }
+    });
+  }
+
+  function applyToggle(event: ToggleEvent, value: boolean) {
+    toggleValues.set(event, value);
+
+    switch (event) {
+      case EVENTS.SHORTS_LINK_TOGGLE:
+        applyToggleVisibility(YT_SELECTORS_SINGLE.SHORTS_LINK, value);
+        break;
+      case EVENTS.RIGHT_SIDEBAR_TOGGLE:
+        applyToggleVisibility(YT_SELECTORS_SINGLE.RIGHT_SIDEBAR, value);
+        break;
+      case EVENTS.COMMENTS_TOGGLE:
+        applyToggleVisibility(YT_SELECTORS_SINGLE.COMMENTS, value);
+        break;
+      case EVENTS.USER_COMMENTS_TOGGLE:
+        applyToggleVisibility(YT_SELECTORS_SINGLE.USER_COMMENTS, value);
+        break;
+      case EVENTS.SHORTS_FEEDS_TOGGLE:
+        hideShortsFeeds = value;
         applyShortsFeedsVisibility();
+        break;
+    }
+  }
+
+  function applyActiveToggles() {
+    for (const [event, value] of toggleValues) {
+      if (value) {
+        applyToggle(event, value);
+      }
+    }
+  }
+
+  const visibilityObserver = new MutationObserver(() => {
+    if (
+      !visibilityUpdateScheduled &&
+      [...toggleValues.values()].some(Boolean)
+    ) {
+      visibilityUpdateScheduled = true;
+      requestAnimationFrame(() => {
+        visibilityUpdateScheduled = false;
+        applyActiveToggles();
       });
     }
   });
 
-  shortsFeedsObserver.observe(document.documentElement, {
+  visibilityObserver.observe(document.documentElement, {
     childList: true,
     subtree: true,
   });
 
+  async function restoreToggleSettings() {
+    try {
+      const events: ToggleEvent[] = [
+        EVENTS.SHORTS_LINK_TOGGLE,
+        EVENTS.SHORTS_FEEDS_TOGGLE,
+        EVENTS.RIGHT_SIDEBAR_TOGGLE,
+        EVENTS.COMMENTS_TOGGLE,
+        EVENTS.USER_COMMENTS_TOGGLE,
+      ];
+      const values = await Promise.all(
+        events.map((event) => getToggleFromStorage(event)),
+      );
+
+      events.forEach((event, index) => {
+        applyToggle(event, values[index]);
+      });
+    } catch (error) {
+      handleError({
+        key: "TOGGLE_STORAGE_FAILED",
+        err: error,
+        extra: { operation: "read" },
+      });
+    }
+  }
+
   /**
-   * Handles extension messages, responds to readiness checks, and applies toggle value.
+   * Handles extension messages and responds to readiness checks.
    */
   browser.runtime.onMessage.addListener((payload, _sender, sendResponse) => {
     if (payload.type === EVENTS.PING) {
@@ -54,74 +153,20 @@ import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "../consts/selectors";
       return false;
     }
 
-    /**
-     * Applies the message's visibility setting to elements matching the selector.
-     *
-     * @param selector - CSS selector for the page element to show or hide.
-     */
-    const toggleElementVisibility = (selector: string) => {
-      if (typeof payload.value !== "boolean") {
-        return;
-      }
-
-      const elements = document.querySelectorAll<HTMLElement>(selector);
-      if (elements.length === 0) {
-        console.warn(`No elements found for selector: ${selector}`);
-        return;
-      }
-
-      elements.forEach((element) => {
-        if (payload.value) {
-          if (!previousDisplayValues.has(element)) {
-            previousDisplayValues.set(element, {
-              value: element.style.getPropertyValue("display"),
-              priority: element.style.getPropertyPriority("display"),
-            });
-          }
-          element.style.setProperty("display", "none", "important");
-          return;
-        }
-
-        const previousDisplay = previousDisplayValues.get(element);
-        if (previousDisplay) {
-          if (previousDisplay.value) {
-            element.style.setProperty(
-              "display",
-              previousDisplay.value,
-              previousDisplay.priority,
-            );
-          } else {
-            element.style.removeProperty("display");
-          }
-          previousDisplayValues.delete(element);
-        }
-      });
-    };
+    if (typeof payload.value !== "boolean") {
+      return;
+    }
 
     switch (payload.type) {
       case EVENTS.SHORTS_LINK_TOGGLE:
-        console.log("Received SHORTS_LINK_TOGGLE message:", payload);
-        toggleElementVisibility(YT_SELECTORS_SINGLE.SHORTS_LINK);
-        break;
-      case EVENTS.RIGHT_SIDEBAR_TOGGLE:
-        console.log("Received RIGHT_SIDEBAR_TOGGLE message:", payload);
-        toggleElementVisibility(YT_SELECTORS_SINGLE.RIGHT_SIDEBAR);
-        break;
-      case EVENTS.COMMENTS_TOGGLE:
-        console.log("Received COMMENTS_TOGGLE message:", payload);
-        toggleElementVisibility(YT_SELECTORS_SINGLE.COMMENTS);
-        break;
-      case EVENTS.USER_COMMENTS_TOGGLE:
-        console.log("Received USER_COMMENTS_TOGGLE message:", payload);
-        toggleElementVisibility(YT_SELECTORS_SINGLE.USER_COMMENTS);
-        break;
       case EVENTS.SHORTS_FEEDS_TOGGLE:
-        console.log("Received SHORTS_FEEDS_TOGGLE message:", payload);
-        if (typeof payload.value === "boolean") {
-          hideShortsFeeds = payload.value;
-          applyShortsFeedsVisibility();
-        }
+      case EVENTS.RIGHT_SIDEBAR_TOGGLE:
+      case EVENTS.COMMENTS_TOGGLE:
+      case EVENTS.USER_COMMENTS_TOGGLE:
+        applyToggle(payload.type, payload.value);
         break;
     }
   });
+
+  void restoreToggleSettings();
 })();

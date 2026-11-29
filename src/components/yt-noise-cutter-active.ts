@@ -1,9 +1,11 @@
+import type WaSwitch from "@awesome.me/webawesome/dist/components/switch/switch.js";
 import { css, html, LitElement } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import type WaSwitch from "@awesome.me/webawesome/dist/components/switch/switch.js";
 
-import { sharedStyles } from "../styles/shared";
 import { EVENTS } from "../consts/events";
+import { sharedStyles } from "../styles/shared";
+import { getToggleFromStorage } from "../utils/browserStorage";
+import { handleError } from "../utils/handleError";
 import { sendToggleMessage } from "../utils/sendEvents";
 
 @customElement("yt-noise-cutter-active")
@@ -31,6 +33,34 @@ export class YtNoiseCutterActive extends LitElement {
     this.userCommentsToggle = false;
   }
 
+  protected firstUpdated() {
+    void this.loadToggleValues();
+  }
+
+  private async loadToggleValues() {
+    try {
+      [
+        this.shortsLinkToggle,
+        this.shortsFeedsToggle,
+        this.rightSidebarToggle,
+        this.commentsToggle,
+        this.userCommentsToggle,
+      ] = await Promise.all([
+        getToggleFromStorage(EVENTS.SHORTS_LINK_TOGGLE),
+        getToggleFromStorage(EVENTS.SHORTS_FEEDS_TOGGLE),
+        getToggleFromStorage(EVENTS.RIGHT_SIDEBAR_TOGGLE),
+        getToggleFromStorage(EVENTS.COMMENTS_TOGGLE),
+        getToggleFromStorage(EVENTS.USER_COMMENTS_TOGGLE),
+      ]);
+    } catch (error) {
+      handleError({
+        key: "TOGGLE_STORAGE_FAILED",
+        err: error,
+        extra: { operation: "read" },
+      });
+    }
+  }
+
   static styles = [
     sharedStyles,
     css`
@@ -53,21 +83,18 @@ export class YtNoiseCutterActive extends LitElement {
 
   async handleShortLinkToggleChange(event: Event) {
     this.shortsLinkToggle = (event.currentTarget as WaSwitch).checked;
-    console.log("Shorts Link Toggle:", this.shortsLinkToggle);
 
     await sendToggleMessage(EVENTS.SHORTS_LINK_TOGGLE, this.shortsLinkToggle);
   }
 
   async handleShortsFeedsToggleChange(event: Event) {
     this.shortsFeedsToggle = (event.currentTarget as WaSwitch).checked;
-    console.log("Shorts Feeds Toggle:", this.shortsFeedsToggle);
 
     await sendToggleMessage(EVENTS.SHORTS_FEEDS_TOGGLE, this.shortsFeedsToggle);
   }
 
   async handleRightSidebarToggleChange(event: Event) {
     this.rightSidebarToggle = (event.currentTarget as WaSwitch).checked;
-    console.log("Right Sidebar Toggle:", this.rightSidebarToggle);
 
     await sendToggleMessage(
       EVENTS.RIGHT_SIDEBAR_TOGGLE,
@@ -77,14 +104,12 @@ export class YtNoiseCutterActive extends LitElement {
 
   async handleCommentsToggleChange(event: Event) {
     this.commentsToggle = (event.currentTarget as WaSwitch).checked;
-    console.log("Comments Toggle:", this.commentsToggle);
 
     await sendToggleMessage(EVENTS.COMMENTS_TOGGLE, this.commentsToggle);
   }
 
   async handleUserCommentsToggleChange(event: Event) {
     this.userCommentsToggle = (event.currentTarget as WaSwitch).checked;
-    console.log("User Comments Toggle:", this.userCommentsToggle);
 
     await sendToggleMessage(
       EVENTS.USER_COMMENTS_TOGGLE,
@@ -104,6 +129,7 @@ export class YtNoiseCutterActive extends LitElement {
             <label for="shorts-link-toggle">Hide Shorts link</label>
             <wa-switch
               id="shorts-link-toggle"
+              .checked=${this.shortsLinkToggle}
               @change=${this.handleShortLinkToggleChange}
             ></wa-switch>
           </div>
@@ -111,6 +137,7 @@ export class YtNoiseCutterActive extends LitElement {
             <label for="shorts-feed-toggle">Hide Shorts feed</label>
             <wa-switch
               id="shorts-feeds-toggle"
+              .checked=${this.shortsFeedsToggle}
               @change=${this.handleShortsFeedsToggleChange}
             ></wa-switch>
           </div>
@@ -120,6 +147,7 @@ export class YtNoiseCutterActive extends LitElement {
             <label for="right-sidebar-toggle">Hide Right Sidebar</label>
             <wa-switch
               id="right-sidebar-toggle"
+              .checked=${this.rightSidebarToggle}
               @change=${this.handleRightSidebarToggleChange}
             ></wa-switch>
           </div>
@@ -127,6 +155,7 @@ export class YtNoiseCutterActive extends LitElement {
             <label for="comments-toggle">Hide Comments Section</label>
             <wa-switch
               id="comments-toggle"
+              .checked=${this.commentsToggle}
               @change=${this.handleCommentsToggleChange}
             ></wa-switch>
           </div>
@@ -134,6 +163,7 @@ export class YtNoiseCutterActive extends LitElement {
             <label for="user-comments-toggle">Hide User Comments</label>
             <wa-switch
               id="user-comments-toggle"
+              .checked=${this.userCommentsToggle}
               @change=${this.handleUserCommentsToggleChange}
             ></wa-switch>
           </div>

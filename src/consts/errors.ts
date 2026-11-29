@@ -4,7 +4,9 @@ export const ERRORS = {
   CONTENT_SCRIPT_CHECK_FAILED:
     "Failed to check whether the YouTube content script is ready",
   ACTIVE_TAB_NOT_FOUND: "No active tab was found",
-  CONTENT_SCRIPT_MESSAGE_FAILED: "Failed to send a message to the content script",
+  CONTENT_SCRIPT_MESSAGE_FAILED:
+    "Failed to send a message to the content script",
+  TOGGLE_STORAGE_FAILED: "Failed to access stored toggle settings",
 } as const;
 
 export type ErrorsKey = keyof typeof ERRORS;
