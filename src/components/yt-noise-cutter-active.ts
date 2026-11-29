@@ -130,7 +130,8 @@ export class YtNoiseCutterActive extends LitElement {
             <wa-switch
               id="shorts-link-toggle"
               .checked=${this.shortsLinkToggle}
-              @change=${this.handleShortLinkToggleChange}
+              @change=${(event: Event) =>
+                this.handleShortLinkToggleChange(event)}
             ></wa-switch>
           </div>
           <div class="form-group">
@@ -138,7 +139,8 @@ export class YtNoiseCutterActive extends LitElement {
             <wa-switch
               id="shorts-feeds-toggle"
               .checked=${this.shortsFeedsToggle}
-              @change=${this.handleShortsFeedsToggleChange}
+              @change=${(event: Event) =>
+                this.handleShortsFeedsToggleChange(event)}
             ></wa-switch>
           </div>
           <wa-divider></wa-divider>
@@ -148,7 +150,8 @@ export class YtNoiseCutterActive extends LitElement {
             <wa-switch
               id="right-sidebar-toggle"
               .checked=${this.rightSidebarToggle}
-              @change=${this.handleRightSidebarToggleChange}
+              @change=${(event: Event) =>
+                this.handleRightSidebarToggleChange(event)}
             ></wa-switch>
           </div>
           <div class="form-group">
@@ -156,7 +159,8 @@ export class YtNoiseCutterActive extends LitElement {
             <wa-switch
               id="comments-toggle"
               .checked=${this.commentsToggle}
-              @change=${this.handleCommentsToggleChange}
+              @change=${(event: Event) =>
+                this.handleCommentsToggleChange(event)}
             ></wa-switch>
           </div>
           <div class="form-group">
@@ -164,7 +168,8 @@ export class YtNoiseCutterActive extends LitElement {
             <wa-switch
               id="user-comments-toggle"
               .checked=${this.userCommentsToggle}
-              @change=${this.handleUserCommentsToggleChange}
+              @change=${(event: Event) =>
+                this.handleUserCommentsToggleChange(event)}
             ></wa-switch>
           </div>
         </form>

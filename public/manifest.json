@@ -3,7 +3,6 @@
   "name": "yt-noise-cutter",
   "version": "1.0.0",
   "description": "Browser extension for Youtube page to cut the noise of distraction",
-  "author": "Łukasz Migut",
   "icons": {
     "48": "icons/yt-noise-cutter-48.png"
   },
