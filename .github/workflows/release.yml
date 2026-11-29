@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - "v*"
   pull_request:
     branches:
       - main
@@ -15,8 +13,52 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  validate-pr-title:
     runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        if: github.event_name == 'pull_request'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Set up Node.js
+        if: github.event_name == 'pull_request'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        if: github.event_name == 'pull_request'
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+
+  component-tests:
+    needs: validate-pr-title
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: main component
+            file: yt-noise-cutter.test.ts
+          - name: active settings
+            file: yt-noise-cutter-active.test.ts
+          - name: inactive state
+            file: yt-noise-cutter-inactive.test.ts
+          - name: settings reset
+            file: yt-noise-cutter-reset.test.ts
+    name: Component tests (${{ matrix.name }})
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,17 +77,53 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate pull request title
-        if: github.event_name == 'pull_request'
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+      - name: Run component test file
+        run: pnpm test -- tests/components/${{ matrix.file }}
 
-      - name: Run component tests
-        run: pnpm test
+  e2e-tests:
+    needs: component-tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Shorts navigation
+            grep: '\[Shorts navigation\]'
+          - name: Shorts feeds
+            grep: '\[Shorts feeds\]'
+          - name: Right sidebar
+            grep: '\[Right sidebar\]'
+          - name: Comments section
+            grep: '\[Comments section\]'
+          - name: User comments
+            grep: '\[User comments\]'
+    name: E2E (${{ matrix.name }})
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run selector test
+        run: pnpm exec playwright test --grep "${{ matrix.grep }}" --retries=1
 
   build:
-    needs: test
+    needs: e2e-tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
