@@ -16,6 +16,8 @@
     "fmt:check": "oxfmt --check",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
     "prepare": "husky"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
     "@open-wc/testing": "^5.0.0",
+    "@playwright/test": "^1.65.1",
     "@testing-library/user-event": "^14.6.13",
     "@types/firefox-webext-browser": "^143.0.1",
     "@types/webextension-polyfill": "^0.12.6",

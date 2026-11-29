@@ -9,6 +9,23 @@ Your settings of YouTube added threw this extension are saved in local storage o
 
 You can easy turn on and turn off features by clicking on switch component.
 
+## Tests
+
+Run component tests:
+
+```sh
+pnpm test
+```
+
+Run live selector checks against YouTube:
+
+```sh
+pnpm test:e2e:install
+pnpm test:e2e
+```
+
+The E2E checks visit public YouTube pages and verify each selector independently. They require an internet connection and can fail if YouTube changes its page structure or blocks automated browsers.
+
 ## Features of Youtube you can now turn off with this plugin.
 
 1. Shorts link.
