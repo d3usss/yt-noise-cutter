@@ -1,10 +1,10 @@
 {
   "name": "yt-noise-cutter",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.0.0-beta.1",
+  "description": "Browser extension for Youtube page to cut the noise of distraction",
   "keywords": [],
   "license": "MIT",
-  "author": "",
+  "author": "Łukasz Migut",
   "type": "module",
   "scripts": {
     "dev": "vite build --watch & web-ext run -s dist/",
