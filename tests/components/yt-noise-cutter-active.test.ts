@@ -95,6 +95,10 @@ describe("yt-noise-cutter-active", () => {
         enabled.has(toggle.event),
       );
     }
+
+    expect(
+      element.shadowRoot?.querySelector("yt-noise-cutter-reset"),
+    ).not.toBeNull();
   });
 
   it.each(toggles)(
@@ -126,5 +130,31 @@ describe("yt-noise-cutter-active", () => {
     await elementUpdated(element);
 
     expect(wrapper?.classList.contains("hidden")).toBe(false);
+  });
+
+  it("reloads toggle state after the reset control completes", async () => {
+    let isReset = false;
+    vi.mocked(getToggleFromStorage).mockImplementation(async () => !isReset);
+
+    const element = await createComponent();
+    const resetControl = element.shadowRoot?.querySelector(
+      "yt-noise-cutter-reset",
+    );
+
+    for (const toggle of toggles) {
+      expect(getSwitch(element, toggle.id).checked).toBe(true);
+    }
+
+    isReset = true;
+    resetControl?.dispatchEvent(
+      new CustomEvent("settings-reset", { bubbles: true, composed: true }),
+    );
+
+    await vi.waitFor(() => {
+      for (const toggle of toggles) {
+        expect(getSwitch(element, toggle.id).checked).toBe(false);
+      }
+    });
+    expect(getToggleFromStorage).toHaveBeenCalledTimes(toggles.length * 2);
   });
 });

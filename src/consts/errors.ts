@@ -7,6 +7,7 @@ export const ERRORS = {
   CONTENT_SCRIPT_MESSAGE_FAILED:
     "Failed to send a message to the content script",
   TOGGLE_STORAGE_FAILED: "Failed to access stored toggle settings",
+  YOUTUBE_TAB_RELOAD_FAILED: "Failed to reload the active YouTube tab",
 } as const;
 
 export type ErrorsKey = keyof typeof ERRORS;
