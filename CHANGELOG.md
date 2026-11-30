@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.1.0...yt-noise-cutter-v1.2.0) (2026-11-30)
+
+
+### Features
+
+* add settings reset button ([#3](https://github.com/d3usss/yt-noise-cutter/issues/3)) ([ea94906](https://github.com/d3usss/yt-noise-cutter/commit/ea9490646097ff246460a55c50bac75ad9cbf146))
+
+
+### Bug Fixes
+
+* release workflow ([#8](https://github.com/d3usss/yt-noise-cutter/issues/8)) ([015af08](https://github.com/d3usss/yt-noise-cutter/commit/015af088485f1b2628cb0cf4a661251dfcaba6fd))
+* workflows automations ([#6](https://github.com/d3usss/yt-noise-cutter/issues/6)) ([a55a001](https://github.com/d3usss/yt-noise-cutter/commit/a55a001309d7f60a0f383de4c1de6802ba932032))
+
 ## [1.1.0](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.0.0...yt-noise-cutter-v1.1.0) (2026-11-29)
 
 ### Features

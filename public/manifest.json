@@ -1,24 +1,34 @@
 {
   "manifest_version": 3,
   "name": "yt-noise-cutter",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Browser extension for Youtube page to cut the noise of distraction",
   "icons": {
     "48": "icons/yt-noise-cutter-48.png"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "yt-noise-cutter@mozilla.org",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["src/content_scripts/yt-noise-cutter-cs.ts"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/content_scripts/yt-noise-cutter-cs.ts"
+      ],
       "run_at": "document_idle"
     }
   ],
