@@ -1,37 +1,36 @@
-# Development and release workflow
+# Development and releases
 
-## Changes
+## Development
 
-1. Create a branch from `main`, for example `feat/hide-shorts-shelf` or `fix/settings-on-refresh`.
-2. Make changes and open a pull request targeting `main`.
-3. Use a Conventional Commit pull request title. CI validates this title; individual commits in the branch do not need to follow the convention. When merging with squash, GitHub uses the PR title as the single commit message that Release Please reads:
-   - `feat: hide Shorts shelf` adds a feature and requests a minor version bump.
-   - `fix: restore settings after refresh` fixes a bug and requests a patch bump.
-   - `feat!: change settings storage` requests a major bump for a breaking change.
-   - For breaking changes without `!`, add a `BREAKING CHANGE: ...` footer.
-4. Wait for the `Test and prepare release` workflow to pass, then merge the pull request into `main`.
+1. Create a branch from `main`, make changes, and open a pull request.
+2. Use a Conventional Commit title for the pull request, for example:
+   - `feat: hide Shorts shelf` for a minor release.
+   - `fix: restore settings` for a patch release.
+   - `feat!: change settings storage` for a major release.
+3. Wait for the `Test and prepare release` checks to pass, then merge the PR.
 
-Commitlint checks the pull request title in the `Test and prepare release` workflow. The rules come from `@commitlint/config-conventional`; the project configuration is in `commitlint.config.js`. For example:
+## Browser builds
 
-```text
-feat: hide Shorts shelf
-fix(settings): restore values after refresh
-docs: explain release workflow
-```
+Run `pnpm build` to type-check the project and build all targets:
 
-Commits such as `docs: ...`, `test: ...`, and `chore: ...` normally do not trigger a release by themselves. Release Please evaluates the resulting commits on `main` since the previous release tag.
+- Firefox: `dist/firefox/`
+- Chrome: `dist/chrome/`
+- Safari WebExtensions source: `dist/safari/`
 
-## Publishing a release
+Individual targets can be built with `pnpm build:firefox`,
+`pnpm build:chrome`, or `pnpm build:safari`.
 
-1. After changes land on `main`, GitHub Actions runs tests and builds the extension. The build is checked with `web-ext lint` and packaged as a ZIP.
-2. If the commits require a release, Release Please creates or updates a release pull request with the version and changelog changes. Review this pull request and merge it when ready.
-3. The merge to `main` triggers the workflow again. Release Please creates the version tag and GitHub Release, and the workflow attaches the ZIP built from that commit.
-4. To publish on addons.mozilla.org, download the ZIP from the GitHub Release and submit it through the Firefox Add-ons developer dashboard. Mozilla signing and publication are not automated by this repository.
+The Safari output is not a signed Safari app. Convert it with
+`safari-web-extension-converter` and build/sign the generated Xcode project on
+macOS.
 
-The next version and release tag are determined by the Release Please manifest and Conventional Commits. The version is tracked in `.release-please-manifest.json`; Release Please also updates `package.json` and `public/manifest.json`.
+## Releases
 
-## GitHub setup
+After changes are merged to `main`, Release Please opens or updates a release
+PR when the Conventional Commit titles require a version bump. Merge that PR to
+create the GitHub Release. It includes separate Firefox, Chrome, and Safari ZIP
+files built from the released commit.
 
-In **Settings → General → Pull Requests**, enable **Allow squash merging** and disable merge commits and rebase merging if squash should be the only strategy. Set the squash commit message default to **Pull request title**. Repository merge-strategy settings cannot be enforced by files in this repository, so configure them in GitHub settings.
-
-Add a fine-grained personal access token as the repository Actions secret `RELEASE_PLEASE_TOKEN`, with repository contents, pull requests, and issues access. This allows GitHub Actions to create release pull requests and ensures their CI workflows run. If using the default `GITHUB_TOKEN` fallback instead, enable “Allow GitHub Actions to create and approve pull requests” in repository Actions settings; GitHub will not trigger follow-up workflows for PRs created with that token.
+To publish on addons.mozilla.org, submit the Firefox ZIP through the Firefox
+Add-ons developer dashboard. Safari conversion, signing, and publication are
+manual.

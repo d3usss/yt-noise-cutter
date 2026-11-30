@@ -1,3 +1,5 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
+
 import { EVENTS } from "@consts/events";
 import { YT_SELECTORS_SINGLE, YT_SELECTORS_ALL } from "@consts/selectors";
 import { getToggleFromStorage } from "@utils/browserStorage";
@@ -147,7 +149,7 @@ type ToggleEvent =
   /**
    * Handles extension messages and responds to readiness checks.
    */
-  browser.runtime.onMessage.addListener((payload, _sender, sendResponse) => {
+  webExtensionAdapter.onMessage((payload, sendResponse) => {
     if (payload.type === EVENTS.PING) {
       sendResponse({ type: EVENTS.CONTENT_SCRIPT_READY });
       return false;

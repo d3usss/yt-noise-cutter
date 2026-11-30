@@ -1,3 +1,5 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
+
 import { EVENTS } from "@consts/events";
 import { saveToggleToStorage } from "@utils/browserStorage";
 import { handleError } from "@utils/handleError";
@@ -21,7 +23,10 @@ export async function sendToggleMessage(
       return;
     }
 
-    await browser.tabs.sendMessage(tabId, { type: eventType, value });
+    await webExtensionAdapter.sendMessage(tabId, {
+      type: eventType,
+      value,
+    });
   } catch (error) {
     handleError({
       key: "CONTENT_SCRIPT_MESSAGE_FAILED",
@@ -43,7 +48,7 @@ export async function sendToggleMessage(
 }
 
 async function getActiveTabId() {
-  const [tab] = await browser.tabs.query({
+  const [tab] = await webExtensionAdapter.queryTabs({
     active: true,
     currentWindow: true,
   });

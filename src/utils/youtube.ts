@@ -1,3 +1,5 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
+
 import { handleError } from "@utils/handleError";
 
 /**
@@ -5,7 +7,7 @@ import { handleError } from "@utils/handleError";
  * Returns false if no inactive YouTube tab is available.
  */
 export async function activateYouTubeTab() {
-  const tabs = await browser.tabs.query({
+  const tabs = await webExtensionAdapter.queryTabs({
     url: "https://www.youtube.com/*",
   });
 
@@ -17,8 +19,8 @@ export async function activateYouTubeTab() {
     return false;
   }
 
-  await browser.tabs.update(tab.id, { active: true });
-  await browser.windows.update(tab.windowId, { focused: true });
+  await webExtensionAdapter.updateTab(tab.id, { active: true });
+  await webExtensionAdapter.updateWindow(tab.windowId, { focused: true });
   return true;
 }
 
@@ -29,7 +31,7 @@ export async function activateYouTubeTab() {
 export async function openYouTube() {
   try {
     if (!(await activateYouTubeTab())) {
-      await browser.tabs.create({ url: "https://www.youtube.com/" });
+      await webExtensionAdapter.createTab({ url: "https://www.youtube.com/" });
     }
   } catch (error) {
     handleError({ key: "YOUTUBE_TAB_OPEN_FAILED", err: error });
@@ -49,7 +51,7 @@ function isYouTubeUrl(url?: string) {
  * @param startNoiseCutter - The function to start the noise cutter app.
  */
 export function watchForYouTubeTab(startNoiseCutter: () => void) {
-  browser.tabs.onUpdated.addListener((_tabId, changeInfo, tab) => {
+  webExtensionAdapter.onTabUpdated((_tabId, changeInfo, tab) => {
     if (
       tab.active &&
       (changeInfo.url || changeInfo.status === "complete") &&
@@ -59,9 +61,9 @@ export function watchForYouTubeTab(startNoiseCutter: () => void) {
     }
   });
 
-  browser.tabs.onActivated.addListener(({ tabId }) => {
-    browser.tabs
-      .get(tabId)
+  webExtensionAdapter.onTabActivated((tabId) => {
+    webExtensionAdapter
+      .getTab(tabId)
       .then((tab) => {
         if (isYouTubeUrl(tab.url)) {
           startNoiseCutter();
