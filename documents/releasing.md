@@ -24,6 +24,10 @@ The Safari output is not a signed Safari app. Convert it with
 `safari-web-extension-converter` and build/sign the generated Xcode project on
 macOS.
 
+Pull requests run lint, component tests, Firefox validation, and E2E selectors.
+After a push to `main`, CI rebuilds and packages the browser ZIPs without
+repeating those checks; CodeQL still scans both pull requests and `main`.
+
 ## Releases
 
 After changes are merged to `main`, Release Please opens or updates a release

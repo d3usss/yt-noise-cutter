@@ -51,9 +51,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release-please.outputs.tag_name }}
         run: |
-          VERSION="${RELEASE_TAG#v}"
+          VERSION="$(node -p "require('./package.json').version")"
+          assets=()
+          for browser in firefox chrome safari; do
+            asset="release-artifact/yt-noise-cutter-${browser}-v${VERSION}.zip"
+            if [[ ! -f "$asset" ]]; then
+              echo "::error::Expected release asset not found: $asset"
+              ls -la release-artifact
+              exit 1
+            fi
+            assets+=("$asset")
+          done
+
           gh release upload "$RELEASE_TAG" \
-            "release-artifact/yt-noise-cutter-firefox-v${VERSION}.zip" \
-            "release-artifact/yt-noise-cutter-chrome-v${VERSION}.zip" \
-            "release-artifact/yt-noise-cutter-safari-v${VERSION}.zip" \
+            "${assets[@]}" \
             --clobber
