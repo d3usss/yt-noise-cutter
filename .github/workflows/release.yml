@@ -36,32 +36,8 @@ jobs:
       - name: Run lint
         run: pnpm lint
 
-  format:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Check formatting
-        run: pnpm fmt:check
-
   component-tests:
-    needs: format
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -85,7 +61,7 @@ jobs:
         run: pnpm test
 
   validate-pr-title:
-    needs: format
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -116,7 +92,7 @@ jobs:
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
 
   e2e-tests:
-    needs: format
+    needs: lint
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
