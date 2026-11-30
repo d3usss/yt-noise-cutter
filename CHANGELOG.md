@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.3.0...yt-noise-cutter-v1.3.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* make easier workflow ([#12](https://github.com/d3usss/yt-noise-cutter/issues/12)) ([f882250](https://github.com/d3usss/yt-noise-cutter/commit/f882250043cd2cf2bfa8bb76da84cd011bd63fc0))
+
 ## [1.3.0](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.2.0...yt-noise-cutter-v1.3.0) (2026-11-30)
 
 
