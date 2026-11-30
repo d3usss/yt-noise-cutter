@@ -31,7 +31,7 @@ jobs:
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
-          name: yt-noise-cutter-build
+          name: yt-noise-cutter-builds
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: release-artifact
@@ -45,12 +45,15 @@ jobs:
           manifest-file: .release-please-manifest.json
           target-branch: main
 
-      - name: Attach build to GitHub Release
+      - name: Attach browser builds to GitHub Release
         if: steps.release-please.outputs.release_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release-please.outputs.tag_name }}
         run: |
+          VERSION="${RELEASE_TAG#v}"
           gh release upload "$RELEASE_TAG" \
-            "release-artifact/${RELEASE_TAG}.zip" \
+            "release-artifact/yt-noise-cutter-firefox-v${VERSION}.zip" \
+            "release-artifact/yt-noise-cutter-chrome-v${VERSION}.zip" \
+            "release-artifact/yt-noise-cutter-safari-v${VERSION}.zip" \
             --clobber

@@ -1,3 +1,4 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
 import { css, html, LitElement } from "lit";
 import { customElement } from "lit/decorators.js";
 
@@ -48,7 +49,7 @@ export class YtNoiseCutterReset extends LitElement {
     );
 
     try {
-      const [tab] = await browser.tabs.query({
+      const [tab] = await webExtensionAdapter.queryTabs({
         active: true,
         currentWindow: true,
       });
@@ -61,7 +62,7 @@ export class YtNoiseCutterReset extends LitElement {
         throw new Error(ERRORS.YOUTUBE_TAB_RELOAD_FAILED);
       }
 
-      await browser.tabs.reload(tab.id);
+      await webExtensionAdapter.reloadTab(tab.id);
     } catch (error) {
       handleError({ key: "YOUTUBE_TAB_RELOAD_FAILED", err: error });
     } finally {

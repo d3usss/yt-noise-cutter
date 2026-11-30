@@ -168,13 +168,18 @@ jobs:
       - name: Package release artifact
         run: |
           VERSION="$(node -p "require('./package.json').version")"
-          cd dist
-          zip -r "../yt-noise-cutter-v${VERSION}.zip" .
+          mkdir -p release-artifacts
+          for browser in firefox chrome safari; do
+            (
+              cd "dist/${browser}"
+              zip -r "../../release-artifacts/yt-noise-cutter-${browser}-v${VERSION}.zip" .
+            )
+          done
 
-      - name: Upload build artifact
+      - name: Upload browser build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: yt-noise-cutter-build
-          path: yt-noise-cutter-v*.zip
+          name: yt-noise-cutter-builds
+          path: release-artifacts/*.zip
           if-no-files-found: error
           retention-days: 14

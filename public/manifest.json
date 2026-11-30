@@ -6,29 +6,11 @@
   "icons": {
     "48": "icons/yt-noise-cutter-48.png"
   },
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage"
-  ],
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "yt-noise-cutter@mozilla.org",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
-    }
-  },
+  "permissions": ["activeTab", "scripting", "storage"],
   "content_scripts": [
     {
-      "matches": [
-        "https://www.youtube.com/*"
-      ],
-      "js": [
-        "src/content_scripts/yt-noise-cutter-cs.ts"
-      ],
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/content_scripts/yt-noise-cutter-cs.ts"],
       "run_at": "document_idle"
     }
   ],

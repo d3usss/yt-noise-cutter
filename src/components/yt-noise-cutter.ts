@@ -1,3 +1,4 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
 import { css, html, LitElement } from "lit";
 import { customElement } from "lit/decorators.js";
 
@@ -47,7 +48,7 @@ export class YtNoiseCutter extends LitElement {
     });
 
     try {
-      const [tab] = await browser.tabs.query({
+      const [tab] = await webExtensionAdapter.queryTabs({
         active: true,
         currentWindow: true,
       });
@@ -60,11 +61,15 @@ export class YtNoiseCutter extends LitElement {
         return;
       }
 
-      const response = await browser.tabs.sendMessage(tab.id, {
+      const response = await webExtensionAdapter.sendMessage(tab.id, {
         type: EVENTS.PING,
       });
 
-      this.isActive = response?.type === EVENTS.CONTENT_SCRIPT_READY;
+      this.isActive =
+        typeof response === "object" &&
+        response !== null &&
+        "type" in response &&
+        response.type === EVENTS.CONTENT_SCRIPT_READY;
     } catch (error) {
       handleError({ key: "CONTENT_SCRIPT_CHECK_FAILED", err: error });
     }

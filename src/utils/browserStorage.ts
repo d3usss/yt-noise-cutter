@@ -1,3 +1,5 @@
+import { webExtensionAdapter } from "@core/browser/webExtensionAdapter";
+
 import { EVENTS } from "@consts/events";
 import { STORAGE_KEYS } from "@consts/storageKeys";
 
@@ -20,21 +22,23 @@ export function saveToggleToStorage(
   event: ToggleEvent,
   value: boolean,
 ): Promise<void> {
-  return browser.storage.local.set({ [eventStorageKeys[event]]: value });
+  return webExtensionAdapter.setStorage({
+    [eventStorageKeys[event]]: value,
+  });
 }
 
 export async function getToggleFromStorage(
   event: ToggleEvent,
 ): Promise<boolean> {
   const key = eventStorageKeys[event];
-  const storedValue = (await browser.storage.local.get(key))[key];
+  const storedValue = (await webExtensionAdapter.getStorage(key))[key];
 
   return storedValue === true || storedValue === "true";
 }
 
 export async function resetToggleValuesInStorage(): Promise<void> {
   const keys = [...new Set(Object.values(eventStorageKeys))];
-  const storedValues = await browser.storage.local.get(keys);
+  const storedValues = await webExtensionAdapter.getStorage(keys);
   const valuesToReset = Object.fromEntries(
     keys
       .filter((key) => storedValues[key] !== undefined)
@@ -42,6 +46,6 @@ export async function resetToggleValuesInStorage(): Promise<void> {
   );
 
   if (Object.keys(valuesToReset).length > 0) {
-    await browser.storage.local.set(valuesToReset);
+    await webExtensionAdapter.setStorage(valuesToReset);
   }
 }
