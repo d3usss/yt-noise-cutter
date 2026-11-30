@@ -13,77 +13,20 @@ permissions:
   contents: read
 
 jobs:
-  lint:
+  validate-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up project
+        uses: ./.github/actions/setup-project
 
       - name: Run lint
         run: pnpm lint
 
-  component-tests:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Run component tests
         run: pnpm test
-
-  validate-pr-title:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        if: github.event_name == 'pull_request'
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        if: github.event_name == 'pull_request'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        if: github.event_name == 'pull_request'
-        run: pnpm install --frozen-lockfile
 
       - name: Validate pull request title
         if: github.event_name == 'pull_request'
@@ -91,81 +34,13 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
 
-  e2e-tests:
-    needs: lint
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Shorts navigation
-            grep: '\[Shorts navigation\]'
-          - name: Shorts feeds
-            grep: '\[Shorts feeds\]'
-          - name: Right sidebar
-            grep: '\[Right sidebar\]'
-          - name: Comments section
-            grep: '\[Comments section\]'
-          - name: User comments
-            grep: '\[User comments\]'
-    name: E2E (${{ matrix.name }})
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run selector test
-        run: pnpm exec playwright test --grep "${{ matrix.grep }}" --retries=1
-
-  build:
-    needs:
-      - component-tests
-      - validate-pr-title
-      - e2e-tests
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.23.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build extension
+      - name: Build extensions
         run: pnpm build
 
       - name: Validate Firefox extension
         run: pnpm lint:dist
 
-      - name: Package release artifact
+      - name: Package browser builds
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           mkdir -p release-artifacts
@@ -183,3 +58,19 @@ jobs:
           path: release-artifacts/*.zip
           if-no-files-found: error
           retention-days: 14
+
+  e2e-tests:
+    name: E2E (YouTube selectors)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up project
+        uses: ./.github/actions/setup-project
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run selector tests
+        run: pnpm exec playwright test --retries=1
