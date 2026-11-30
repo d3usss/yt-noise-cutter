@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.2.0...yt-noise-cutter-v1.3.0) (2026-11-30)
+
+
+### Features
+
+* add build for other browsers ([#10](https://github.com/d3usss/yt-noise-cutter/issues/10)) ([3653c89](https://github.com/d3usss/yt-noise-cutter/commit/3653c897748b12143a25f97564e932718ad8fd5d))
+
 ## [1.2.0](https://github.com/d3usss/yt-noise-cutter/compare/yt-noise-cutter-v1.1.0...yt-noise-cutter-v1.2.0) (2026-11-30)
 
 ### Features
