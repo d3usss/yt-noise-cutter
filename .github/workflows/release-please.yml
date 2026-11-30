@@ -52,5 +52,5 @@ jobs:
           RELEASE_TAG: ${{ steps.release-please.outputs.tag_name }}
         run: |
           gh release upload "$RELEASE_TAG" \
-            "release-artifact/yt-noise-cutter-${RELEASE_TAG}.zip" \
+            "release-artifact/${RELEASE_TAG}.zip" \
             --clobber
